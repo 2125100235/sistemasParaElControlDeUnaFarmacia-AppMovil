@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Inventory
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -29,6 +30,7 @@ import com.logimedtech.farmacia.screens.admin.perfil.PerfilRoute
 import com.logimedtech.farmacia.screens.admin.personal.PersonalRoute
 import com.logimedtech.farmacia.screens.admin.reportes.ReportesRoute
 import com.logimedtech.farmacia.screens.almacen.inventario.InventarioRoute
+import com.logimedtech.farmacia.screens.cajero.ventas.VentasRoute
 import com.logimedtech.farmacia.screens.login.LoginRoute
 
 @Composable
@@ -38,6 +40,7 @@ fun AppNavigation() {
     val loginBackStack = rememberNavBackStack(AppDestination.Login)
     val adminBackStack = rememberNavBackStack(AppDestination.AdminReportes)
     val almacenBackStack = rememberNavBackStack(AppDestination.InventarioAlmacen)
+    val cajeroBackStack = rememberNavBackStack(AppDestination.Ventas)
 
     val appEntryProvider = entryProvider<NavKey> {
         // --- LOGIN ---
@@ -59,19 +62,35 @@ fun AppNavigation() {
             PersonalRoute()
         }
 
-        // --- RUTAS ALMACENISTA ---
+        // --- RUTAS ALMACEN / INVENTARIO ---
         entry<AppDestination.InventarioAlmacen> {
-            InventarioRoute()
+            val isReadOnly = userRole?.equals("cajero", ignoreCase = true) == true
+            InventarioRoute(isReadOnly = isReadOnly)
+        }
+
+        // --- RUTAS CAJERO ---
+        entry<AppDestination.Ventas> {
+            VentasRoute()
         }
 
         // --- RUTA COMPARTIDA PERFIL ---
         entry<AppDestination.Perfil> {
             PerfilRoute(
                 onLogout = {
+                    // 1. Limpiar el StateFlow de la sesión
+                    UserSession.cerrarSesion()
+
+                    // 2. Limpiar los historiales de navegación
                     adminBackStack.clear()
                     adminBackStack.add(AppDestination.AdminReportes)
                     almacenBackStack.clear()
                     almacenBackStack.add(AppDestination.InventarioAlmacen)
+                    cajeroBackStack.clear()
+                    cajeroBackStack.add(AppDestination.Ventas)
+                    loginBackStack.clear()
+                    loginBackStack.add(AppDestination.Login)
+
+                    // 3. Resetear el rol para actualizar la interfaz al Login
                     userRole = null
                 }
             )
@@ -105,16 +124,28 @@ fun AppNavigation() {
         entryProvider = appEntryProvider
     )
 
-    val currentBackStack = when (userRole) {
-        "Administrador" -> adminBackStack
-        "Almacenista" -> almacenBackStack
+    val cajeroEntries = rememberDecoratedNavEntries(
+        backStack = cajeroBackStack,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
+        entryProvider = appEntryProvider
+    )
+
+    val roleLower = userRole?.lowercase()
+
+    val currentBackStack = when (roleLower) {
+        "administrador" -> adminBackStack
+        "almacenista" -> almacenBackStack
+        "cajero" -> cajeroBackStack
         else -> loginBackStack
     }
 
     Scaffold(
         bottomBar = {
-            when (userRole) {
-                "Administrador" -> {
+            when (roleLower) {
+                "administrador" -> {
                     val currentDestination = adminBackStack.lastOrNull()
                     NavigationBar {
                         NavigationBarItem(
@@ -136,6 +167,24 @@ fun AppNavigation() {
                             label = { Text("Personal") }
                         )
                         NavigationBarItem(
+                            selected = currentDestination == AppDestination.InventarioAlmacen,
+                            onClick = {
+                                adminBackStack.clear()
+                                adminBackStack.add(AppDestination.InventarioAlmacen)
+                            },
+                            icon = { Icon(Icons.Default.Inventory, contentDescription = "Inventario") },
+                            label = { Text("Inventario") }
+                        )
+                        NavigationBarItem(
+                            selected = currentDestination == AppDestination.Ventas,
+                            onClick = {
+                                adminBackStack.clear()
+                                adminBackStack.add(AppDestination.Ventas)
+                            },
+                            icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Ventas") },
+                            label = { Text("Ventas") }
+                        )
+                        NavigationBarItem(
                             selected = currentDestination == AppDestination.Perfil,
                             onClick = {
                                 adminBackStack.clear()
@@ -147,7 +196,7 @@ fun AppNavigation() {
                     }
                 }
 
-                "Almacenista" -> {
+                "almacenista" -> {
                     val currentDestination = almacenBackStack.lastOrNull()
                     NavigationBar {
                         NavigationBarItem(
@@ -170,12 +219,46 @@ fun AppNavigation() {
                         )
                     }
                 }
+
+                "cajero" -> {
+                    val currentDestination = cajeroBackStack.lastOrNull()
+                    NavigationBar {
+                        NavigationBarItem(
+                            selected = currentDestination == AppDestination.Ventas,
+                            onClick = {
+                                cajeroBackStack.clear()
+                                cajeroBackStack.add(AppDestination.Ventas)
+                            },
+                            icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Ventas") },
+                            label = { Text("Ventas") }
+                        )
+                        NavigationBarItem(
+                            selected = currentDestination == AppDestination.InventarioAlmacen,
+                            onClick = {
+                                cajeroBackStack.clear()
+                                cajeroBackStack.add(AppDestination.InventarioAlmacen)
+                            },
+                            icon = { Icon(Icons.Default.Inventory, contentDescription = "Inventario") },
+                            label = { Text("Inventario") }
+                        )
+                        NavigationBarItem(
+                            selected = currentDestination == AppDestination.Perfil,
+                            onClick = {
+                                cajeroBackStack.clear()
+                                cajeroBackStack.add(AppDestination.Perfil)
+                            },
+                            icon = { Icon(Icons.Default.Person, contentDescription = "Perfil") },
+                            label = { Text("Perfil") }
+                        )
+                    }
+                }
             }
         }
     ) { innerPadding ->
-        val currentEntries = when (userRole) {
-            "Administrador" -> adminEntries
-            "Almacenista" -> almacenEntries
+        val currentEntries = when (roleLower) {
+            "administrador" -> adminEntries
+            "almacenista" -> almacenEntries
+            "cajero" -> cajeroEntries
             else -> loginEntries
         }
 

@@ -66,4 +66,8 @@ class LoginViewModel: ViewModel() {
         }
     }
 
+    fun limpiarEstado() {
+        _uiState.value = LoginUiState()
+    }
+
 }

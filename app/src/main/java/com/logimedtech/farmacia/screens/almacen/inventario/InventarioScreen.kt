@@ -19,10 +19,14 @@ import com.logimedtech.farmacia.model.Producto
 import com.logimedtech.farmacia.ui.theme.FarmaciaTheme
 
 @Composable
-fun InventarioRoute(viewModel: InventarioViewModel = viewModel()) {
+fun InventarioRoute(
+    isReadOnly: Boolean = false,
+    viewModel: InventarioViewModel = viewModel()
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     InventarioScreen(
         uiState = uiState,
+        isReadOnly = isReadOnly,
         onBusquedaChange = viewModel::enCambioTextoBusqueda,
         onAgregarClick = viewModel::abrirFormularioCrear,
         onEditarClick = viewModel::abrirFormularioEditar,
@@ -37,6 +41,7 @@ fun InventarioRoute(viewModel: InventarioViewModel = viewModel()) {
 @Composable
 fun InventarioScreen(
     uiState: InventarioUiState,
+    isReadOnly: Boolean = false,
     onBusquedaChange: (String) -> Unit,
     onAgregarClick: () -> Unit,
     onEditarClick: (Producto) -> Unit,
@@ -48,11 +53,13 @@ fun InventarioScreen(
 ) {
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAgregarClick,
-                containerColor = FarmaciaTheme.colorScheme.primary
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Agregar Producto")
+            if (!isReadOnly) {
+                FloatingActionButton(
+                    onClick = onAgregarClick,
+                    containerColor = FarmaciaTheme.colorScheme.primary
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "Agregar Producto")
+                }
             }
         }
     ) { innerPadding ->
@@ -82,7 +89,6 @@ fun InventarioScreen(
                     CircularProgressIndicator()
                 }
             } else if (uiState.error != null) {
-                // Mostrará el motivo real si falla la base de datos o la red
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
                         text = uiState.error!!,
@@ -102,6 +108,7 @@ fun InventarioScreen(
                     items(uiState.listaProductos, key = { it.codigo }) { producto ->
                         ProductoItemCard(
                             producto = producto,
+                            isReadOnly = isReadOnly,
                             onEditar = { onEditarClick(producto) },
                             onEliminar = { onEliminarClick(producto) }
                         )
@@ -112,7 +119,7 @@ fun InventarioScreen(
     }
 
     // Modal de Creación / Edición
-    if (uiState.mostrarDialogoFormulario) {
+    if (uiState.mostrarDialogoFormulario && !isReadOnly) {
         FormularioProductoDialog(
             producto = uiState.productoAEditar,
             onDismiss = onCerrarFormulario,
@@ -121,7 +128,7 @@ fun InventarioScreen(
     }
 
     // Modal de Confirmación para Eliminar
-    if (uiState.productoAEliminar != null) {
+    if (uiState.productoAEliminar != null && !isReadOnly) {
         AlertDialog(
             onDismissRequest = onCancelarEliminar,
             title = { Text("Eliminar Producto") },
@@ -139,6 +146,7 @@ fun InventarioScreen(
 @Composable
 fun ProductoItemCard(
     producto: Producto,
+    isReadOnly: Boolean,
     onEditar: () -> Unit,
     onEliminar: () -> Unit
 ) {
@@ -158,11 +166,13 @@ fun ProductoItemCard(
                 Text(text = "Stock: ${producto.existencia} u. | Caducidad: ${producto.fechaCaducidad}", style = FarmaciaTheme.typography.bodySmall)
                 Text(text = "$${producto.precioVenta}", style = FarmaciaTheme.typography.titleMedium, color = FarmaciaTheme.colorScheme.primary)
             }
-            IconButton(onClick = onEditar) {
-                Icon(Icons.Default.Edit, contentDescription = "Editar")
-            }
-            IconButton(onClick = onEliminar) {
-                Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = FarmaciaTheme.colorScheme.error)
+            if (!isReadOnly) {
+                IconButton(onClick = onEditar) {
+                    Icon(Icons.Default.Edit, contentDescription = "Editar")
+                }
+                IconButton(onClick = onEliminar) {
+                    Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = FarmaciaTheme.colorScheme.error)
+                }
             }
         }
     }

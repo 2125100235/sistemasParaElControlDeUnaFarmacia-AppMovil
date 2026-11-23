@@ -35,6 +35,7 @@ fun LoginRoute(
     LaunchedEffect(uiState.usuario) {
         uiState.usuario?.let { usuarioLogueado ->
             onLoginSuccess(usuarioLogueado)
+            viewModel.limpiarEstado()
         }
     }
     LoginScreen(
