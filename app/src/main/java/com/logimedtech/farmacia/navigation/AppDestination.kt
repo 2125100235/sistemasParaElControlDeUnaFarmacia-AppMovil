@@ -20,5 +20,8 @@ sealed interface AppDestination : NavKey {
     data object Ventas : AppDestination
 
     @Serializable
+    data object Clientes : AppDestination
+
+    @Serializable
     data object Perfil : AppDestination
 }

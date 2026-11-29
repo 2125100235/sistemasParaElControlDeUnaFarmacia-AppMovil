@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Inventory
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Icon
@@ -31,6 +32,7 @@ import com.logimedtech.farmacia.screens.admin.personal.PersonalRoute
 import com.logimedtech.farmacia.screens.admin.reportes.ReportesRoute
 import com.logimedtech.farmacia.screens.almacen.inventario.InventarioRoute
 import com.logimedtech.farmacia.screens.cajero.ventas.VentasRoute
+import com.logimedtech.farmacia.screens.clientes.ClientesRoute
 import com.logimedtech.farmacia.screens.login.LoginRoute
 
 @Composable
@@ -73,14 +75,16 @@ fun AppNavigation() {
             VentasRoute()
         }
 
+        // --- RUTAS CLIENTES (Admin y Cajero) ---
+        entry<AppDestination.Clientes> {
+            ClientesRoute()
+        }
+
         // --- RUTA COMPARTIDA PERFIL ---
         entry<AppDestination.Perfil> {
             PerfilRoute(
                 onLogout = {
-                    // 1. Limpiar el StateFlow de la sesión
                     UserSession.cerrarSesion()
-
-                    // 2. Limpiar los historiales de navegación
                     adminBackStack.clear()
                     adminBackStack.add(AppDestination.AdminReportes)
                     almacenBackStack.clear()
@@ -89,8 +93,6 @@ fun AppNavigation() {
                     cajeroBackStack.add(AppDestination.Ventas)
                     loginBackStack.clear()
                     loginBackStack.add(AppDestination.Login)
-
-                    // 3. Resetear el rol para actualizar la interfaz al Login
                     userRole = null
                 }
             )
@@ -167,6 +169,15 @@ fun AppNavigation() {
                             label = { Text("Personal") }
                         )
                         NavigationBarItem(
+                            selected = currentDestination == AppDestination.Clientes,
+                            onClick = {
+                                adminBackStack.clear()
+                                adminBackStack.add(AppDestination.Clientes)
+                            },
+                            icon = { Icon(Icons.Default.People, contentDescription = "Clientes") },
+                            label = { Text("Clientes") }
+                        )
+                        NavigationBarItem(
                             selected = currentDestination == AppDestination.InventarioAlmacen,
                             onClick = {
                                 adminBackStack.clear()
@@ -231,6 +242,15 @@ fun AppNavigation() {
                             },
                             icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Ventas") },
                             label = { Text("Ventas") }
+                        )
+                        NavigationBarItem(
+                            selected = currentDestination == AppDestination.Clientes,
+                            onClick = {
+                                cajeroBackStack.clear()
+                                cajeroBackStack.add(AppDestination.Clientes)
+                            },
+                            icon = { Icon(Icons.Default.People, contentDescription = "Clientes") },
+                            label = { Text("Clientes") }
                         )
                         NavigationBarItem(
                             selected = currentDestination == AppDestination.InventarioAlmacen,

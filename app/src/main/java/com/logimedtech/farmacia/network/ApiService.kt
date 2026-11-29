@@ -104,4 +104,53 @@ interface ApiService {
 
     @GET("obtener_totales.php")
     suspend fun getTotales(): Totales
+
+    @GET("obtener_reporte_fecha.php")
+    suspend fun getReportePorFecha(
+        @Query("tipo") tipo: String,
+        @Query("fecha") fecha: String? = null,
+        @Query("mes") mes: Int? = null,
+        @Query("anio") anio: Int? = null
+    ): com.logimedtech.farmacia.model.ReporteFechaResponse
+
+    // --- CLIENTES (CRUD usando clientes.php) ---
+    @GET("clientes.php")
+    suspend fun obtenerClientes(
+        @Query("accion") accion: String = "leer",
+        @Query("buscar") buscar: String? = null
+    ): com.logimedtech.farmacia.model.ClientesResponse
+
+    @FormUrlEncoded
+    @POST("clientes.php?accion=crear")
+    suspend fun crearCliente(
+        @Field("nombre") nombre: String,
+        @Field("telefono") telefono: String,
+        @Field("rfc") rfc: String,
+        @Field("direccion") direccion: String
+    ): OperacionResponse
+
+    @FormUrlEncoded
+    @POST("clientes.php?accion=actualizar")
+    suspend fun actualizarCliente(
+        @Field("codigo") codigo: Int,
+        @Field("nombre") nombre: String,
+        @Field("telefono") telefono: String,
+        @Field("rfc") rfc: String,
+        @Field("direccion") direccion: String
+    ): OperacionResponse
+
+    @FormUrlEncoded
+    @POST("clientes.php?accion=eliminar")
+    suspend fun eliminarCliente(
+        @Field("codigo") codigo: Int
+    ): OperacionResponse
+
+    @FormUrlEncoded
+    @POST("registrar_venta.php")
+    suspend fun registrarVenta(
+        @Field("codigo_cliente") codigoCliente: Int,
+        @Field("subtotal") subtotal: Double,
+        @Field("iva") iva: Double,
+        @Field("total") total: Double
+    ): OperacionResponse
 }

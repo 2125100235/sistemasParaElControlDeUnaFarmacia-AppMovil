@@ -5,3 +5,8 @@ data class Totales(
     val total_semana: Float,
     val total_mes: Float
 )
+
+data class ReporteFechaResponse(
+    val exito: Boolean = false,
+    val total: Float = 0f
+)

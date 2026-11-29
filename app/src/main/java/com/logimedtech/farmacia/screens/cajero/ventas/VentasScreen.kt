@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.logimedtech.farmacia.model.Cliente
 import com.logimedtech.farmacia.model.Producto
 import com.logimedtech.farmacia.ui.theme.FarmaciaTheme
 
@@ -22,6 +23,7 @@ fun VentasRoute(viewModel: VentasViewModel = viewModel()) {
         uiState = uiState,
         onBusquedaChange = viewModel::enCambioTextoBusqueda,
         onAgregarAlCarrito = viewModel::agregarAlCarrito,
+        onSeleccionarCliente = viewModel::seleccionarCliente,
         onRealizarVenta = { viewModel.realizarVenta {} }
     )
 }
@@ -32,11 +34,13 @@ fun VentasScreen(
     uiState: VentasUiState,
     onBusquedaChange: (String) -> Unit,
     onAgregarAlCarrito: (Producto, Int) -> Unit,
+    onSeleccionarCliente: (Cliente?) -> Unit,
     onRealizarVenta: () -> Unit
 ) {
     var productoSeleccionado by remember { mutableStateOf<Producto?>(null) }
     var cantidadTexto by remember { mutableStateOf("1") }
     var mostrarDialogoCantidad by remember { mutableStateOf(false) }
+    var clienteDropdownExpanded by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Punto de Venta (Cajero)") }) }
@@ -47,6 +51,39 @@ fun VentasScreen(
                 .padding(innerPadding)
                 .padding(16.dp)
         ) {
+            // Selector de Cliente
+            Box(modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = { clienteDropdownExpanded = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(text = uiState.clienteSeleccionado?.let { "Cliente: ${it.nombre} (${it.rfc})" } ?: "Seleccionar Cliente (Obligatorio)")
+                }
+                DropdownMenu(
+                    expanded = clienteDropdownExpanded,
+                    onDismissRequest = { clienteDropdownExpanded = false }
+                ) {
+                    if (uiState.listaClientes.isEmpty()) {
+                        DropdownMenuItem(
+                            text = { Text("No hay clientes registrados") },
+                            onClick = {}
+                        )
+                    } else {
+                        uiState.listaClientes.forEach { cliente ->
+                            DropdownMenuItem(
+                                text = { Text("${cliente.nombre} - ${cliente.rfc}") },
+                                onClick = {
+                                    onSeleccionarCliente(cliente)
+                                    clienteDropdownExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
             OutlinedTextField(
                 value = uiState.textoBusqueda,
                 onValueChange = onBusquedaChange,
@@ -99,6 +136,16 @@ fun VentasScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            if (uiState.error != null) {
+                Text(text = uiState.error, color = FarmaciaTheme.colorScheme.error)
+                Spacer(modifier = Modifier.height(4.dp))
+            }
+
+            if (uiState.mensajeExito != null) {
+                Text(text = uiState.mensajeExito, color = FarmaciaTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.height(4.dp))
+            }
+
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = FarmaciaTheme.colorScheme.primaryContainer)
@@ -116,7 +163,7 @@ fun VentasScreen(
                     Button(
                         onClick = onRealizarVenta,
                         modifier = Modifier.fillMaxWidth(),
-                        enabled = uiState.carrito.isNotEmpty()
+                        enabled = uiState.carrito.isNotEmpty() && uiState.clienteSeleccionado != null
                     ) {
                         Text("Completar Venta")
                     }

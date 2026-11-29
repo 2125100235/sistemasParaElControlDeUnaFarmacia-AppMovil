@@ -2,6 +2,7 @@ package com.logimedtech.farmacia.screens.cajero.ventas
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.logimedtech.farmacia.model.Cliente
 import com.logimedtech.farmacia.model.Producto
 import com.logimedtech.farmacia.network.RetrofitClient
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +17,7 @@ class VentasViewModel : ViewModel() {
 
     init {
         cargarProductos()
+        cargarClientes()
     }
 
     fun cargarProductos(query: String? = null) {
@@ -32,6 +34,23 @@ class VentasViewModel : ViewModel() {
                 _uiState.update { it.copy(error = "Error al cargar productos: ${e.message}", cargando = false) }
             }
         }
+    }
+
+    fun cargarClientes() {
+        viewModelScope.launch {
+            try {
+                val respuesta = RetrofitClient.api.obtenerClientes()
+                if (respuesta.exito) {
+                    _uiState.update { it.copy(listaClientes = respuesta.datos) }
+                }
+            } catch (e: Exception) {
+                // Ignore
+            }
+        }
+    }
+
+    fun seleccionarCliente(cliente: Cliente?) {
+        _uiState.update { it.copy(clienteSeleccionado = cliente) }
     }
 
     fun enCambioTextoBusqueda(query: String) {
@@ -62,18 +81,33 @@ class VentasViewModel : ViewModel() {
     }
 
     fun realizarVenta(onSuccess: () -> Unit) {
-        if (_uiState.value.carrito.isEmpty()) {
+        val state = _uiState.value
+        if (state.carrito.isEmpty()) {
             _uiState.update { it.copy(error = "El carrito está vacío") }
             return
         }
+        if (state.clienteSeleccionado == null) {
+            _uiState.update { it.copy(error = "Debe seleccionar un cliente para la venta") }
+            return
+        }
+
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true, error = null) }
             try {
-                kotlinx.coroutines.delay(1000)
-                _uiState.update { it.copy(carrito = emptyList(), cargando = false, mensajeExito = "¡Venta realizada con éxito!") }
-                onSuccess()
+                val resp = RetrofitClient.api.registrarVenta(
+                    codigoCliente = state.clienteSeleccionado.codigo,
+                    subtotal = state.subtotalGeneral,
+                    iva = state.ivaGeneral,
+                    total = state.totalGeneral
+                )
+                if (resp.exito) {
+                    _uiState.update { it.copy(carrito = emptyList(), clienteSeleccionado = null, cargando = false, mensajeExito = "¡Venta realizada con éxito!") }
+                    onSuccess()
+                } else {
+                    _uiState.update { it.copy(error = resp.mensaje, cargando = false) }
+                }
             } catch (e: Exception) {
-                _uiState.update { it.copy(error = "Error al realizar venta: ${e.message}", cargando = false) }
+                _uiState.update { it.copy(error = "Error al registrar venta: ${e.message}", cargando = false) }
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.logimedtech.farmacia.screens.cajero.ventas
 
+import com.logimedtech.farmacia.model.Cliente
 import com.logimedtech.farmacia.model.Producto
 
 data class ItemCarrito(
@@ -12,6 +13,8 @@ data class ItemCarrito(
 
 data class VentasUiState(
     val listaProductos: List<Producto> = emptyList(),
+    val listaClientes: List<Cliente> = emptyList(),
+    val clienteSeleccionado: Cliente? = null,
     val carrito: List<ItemCarrito> = emptyList(),
     val textoBusqueda: String = "",
     val cargando: Boolean = false,
