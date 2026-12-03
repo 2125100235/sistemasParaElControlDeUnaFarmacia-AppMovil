@@ -16,12 +16,13 @@ data class ProductoEntity(
     val existencia: Int = 0,
     val precioVenta: Double = 0.0,
     val idProveedor: Int? = null,
-    val imagen: String = "placeholderFotoUsuario.png"
+    val imagen: String = "placeholderFotoUsuario.png",
+    val foto: String? = null
 ) {
-    fun toDomain(): Producto = Producto(codigo, nombre, tipoMedicamento, laboratorio, lote, fechaCaducidad, existencia, precioVenta, idProveedor, imagen)
+    fun toDomain(): Producto = Producto(codigo, nombre, tipoMedicamento, laboratorio, lote, fechaCaducidad, existencia, precioVenta, idProveedor, imagen, foto)
 
     companion object {
         fun fromDomain(p: Producto): ProductoEntity =
-            ProductoEntity(p.codigo, p.nombre, p.tipoMedicamento, p.laboratorio, p.lote, p.fechaCaducidad, p.existencia, p.precioVenta, p.idProveedor, p.imagen)
+            ProductoEntity(p.codigo, p.nombre, p.tipoMedicamento, p.laboratorio, p.lote, p.fechaCaducidad, p.existencia, p.precioVenta, p.idProveedor, p.imagen, p.foto)
     }
 }

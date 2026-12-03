@@ -3,6 +3,7 @@ package com.logimedtech.farmacia.screens.admin.reportes
 import android.app.DatePickerDialog
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -12,9 +13,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.logimedtech.farmacia.model.VentaTicketItem
 import com.logimedtech.farmacia.ui.theme.FarmaciaTheme
 import java.util.Calendar
 
@@ -44,6 +47,14 @@ fun ReportesScreen(
     val scrollState = rememberScrollState()
     val context = LocalContext.current
     var menuExpanded by remember { mutableStateOf(false) }
+    var mesDropdownExpanded by remember { mutableStateOf(false) }
+
+    val mesesList = listOf(
+        "1" to "Enero", "2" to "Febrero", "3" to "Marzo",
+        "4" to "Abril", "5" to "Mayo", "6" to "Junio",
+        "7" to "Julio", "8" to "Agosto", "9" to "Septiembre",
+        "10" to "Octubre", "11" to "Noviembre", "12" to "Diciembre"
+    )
 
     val calendar = Calendar.getInstance()
     val datePickerDialog = DatePickerDialog(
@@ -53,10 +64,6 @@ fun ReportesScreen(
             val diaFormateado = String.format("%02d", dayOfMonth)
             val fechaSeleccionada = "$year-$mesFormateado-$diaFormateado"
             onFechaChange(fechaSeleccionada)
-            if (uiState.filtroSeleccionado == FiltroTiempo.MES) {
-                onMesChange(mesFormateado)
-                onAnioChange(year.toString())
-            }
         },
         calendar.get(Calendar.YEAR),
         calendar.get(Calendar.MONTH),
@@ -126,25 +133,66 @@ fun ReportesScreen(
             Text(text = tituloFiltro, style = FarmaciaTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(12.dp))
 
-            if (uiState.filtroSeleccionado != FiltroTiempo.ACUMULADOS) {
-                OutlinedButton(
-                    onClick = { datePickerDialog.show() },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Default.DateRange, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = when (uiState.filtroSeleccionado) {
-                            FiltroTiempo.DIA -> "Fecha seleccionada: ${uiState.fechaInput.ifBlank { "Toca para elegir" }}"
-                            FiltroTiempo.SEMANA -> "Semana de la fecha: ${uiState.fechaInput.ifBlank { "Toca para elegir" }}"
-                            FiltroTiempo.MES -> "Mes/Año: ${uiState.mesInput}/${uiState.anioInput} (Toca para cambiar)"
-                            else -> "Seleccionar Fecha"
-                        }
-                    )
+            when (uiState.filtroSeleccionado) {
+                FiltroTiempo.DIA, FiltroTiempo.SEMANA -> {
+                    OutlinedButton(
+                        onClick = { datePickerDialog.show() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.DateRange, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (uiState.filtroSeleccionado == FiltroTiempo.DIA)
+                                "Fecha seleccionada: ${uiState.fechaInput.ifBlank { "Toca para elegir" }}"
+                            else
+                                "Semana de la fecha: ${uiState.fechaInput.ifBlank { "Toca para elegir" }}"
+                        )
+                    }
                 }
+                FiltroTiempo.MES -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(modifier = Modifier.weight(1.5f)) {
+                            OutlinedButton(
+                                onClick = { mesDropdownExpanded = true },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                val nombreMes = mesesList.find { it.first == uiState.mesInput }?.second ?: "Seleccionar Mes"
+                                Text(nombreMes, maxLines = 1)
+                            }
+                            DropdownMenu(
+                                expanded = mesDropdownExpanded,
+                                onDismissRequest = { mesDropdownExpanded = false }
+                            ) {
+                                mesesList.forEach { (num, nombre) ->
+                                    DropdownMenuItem(
+                                        text = { Text(nombre) },
+                                        onClick = {
+                                            onMesChange(num)
+                                            mesDropdownExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
+                        OutlinedTextField(
+                            value = uiState.anioInput,
+                            onValueChange = onAnioChange,
+                            label = { Text("Año (YYYY)") },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                        )
+                    }
+                }
+                FiltroTiempo.ACUMULADOS -> {}
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             if (uiState.cargando) {
                 Box(modifier = Modifier.height(200.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -153,7 +201,7 @@ fun ReportesScreen(
             } else if (uiState.error != null) {
                 Box(modifier = Modifier.height(200.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(text = uiState.error, color = FarmaciaTheme.colorScheme.error)
+                        Text(text = uiState.error, color = FarmaciaTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(8.dp))
                         Button(onClick = onRefresh) { Text("Reintentar") }
                     }
@@ -170,13 +218,34 @@ fun ReportesScreen(
                         ReporteCard(titulo = "Total del Mes (Actual)", monto = totales?.total_mes ?: 0f)
                     }
                 } else {
+                    val nombreMesStr = mesesList.find { it.first == uiState.mesInput }?.second ?: uiState.mesInput
                     val titulo = when (uiState.filtroSeleccionado) {
                         FiltroTiempo.DIA -> "Ventas para la fecha: ${uiState.fechaInput}"
                         FiltroTiempo.SEMANA -> "Ventas de la semana de: ${uiState.fechaInput}"
-                        FiltroTiempo.MES -> "Ventas del mes ${uiState.mesInput}/${uiState.anioInput}"
+                        FiltroTiempo.MES -> "Ventas de $nombreMesStr de ${uiState.anioInput}"
                         else -> "Reporte"
                     }
                     ReporteCard(titulo = titulo, monto = uiState.montoFiltrado)
+
+                    // Si es el filtro de Día, mostramos los tickets de venta compactos
+                    if (uiState.filtroSeleccionado == FiltroTiempo.DIA) {
+                        Spacer(modifier = Modifier.height(20.dp))
+                        Text(text = "Tickets de Venta del Día", style = FarmaciaTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        if (uiState.listaVentasDia.isEmpty()) {
+                            Text(text = "No hay tickets registrados para esta fecha.", style = FarmaciaTheme.typography.bodyMedium)
+                        } else {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                uiState.listaVentasDia.forEach { item ->
+                                    TicketVentaCard(item = item)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -200,6 +269,37 @@ fun ReporteCard(titulo: String, monto: Float) {
                 style = FarmaciaTheme.typography.headlineLarge,
                 color = FarmaciaTheme.colorScheme.primary
             )
+        }
+    }
+}
+
+@Composable
+fun TicketVentaCard(item: VentaTicketItem) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = FarmaciaTheme.colorScheme.primaryContainer)
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = "Nota #${item.nota}", style = FarmaciaTheme.typography.titleMedium, color = FarmaciaTheme.colorScheme.primary)
+                Text(text = "$${String.format("%.2f", item.total_item)}", style = FarmaciaTheme.typography.titleMedium, color = FarmaciaTheme.colorScheme.primary)
+            }
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            Text(text = "Producto: ${item.nombre_producto}", style = FarmaciaTheme.typography.bodyMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = "Piezas: ${item.piezas_vendidas}", style = FarmaciaTheme.typography.bodySmall)
+                Text(text = "Empleado: ${item.empleado}", style = FarmaciaTheme.typography.bodySmall)
+            }
+            Text(text = "Cliente: ${item.cliente}", style = FarmaciaTheme.typography.bodySmall)
         }
     }
 }

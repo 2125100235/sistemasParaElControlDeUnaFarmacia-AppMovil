@@ -12,7 +12,8 @@ data class Producto(
     val existencia: Int = 0,
     @SerializedName("precio_venta") val precioVenta: Double = 0.0,
     @SerializedName("id_proveedor") val idProveedor: Int? = null,
-    val imagen: String = "placeholderFotoUsuario.png"
+    val imagen: String = "placeholderFotoUsuario.png",
+    val foto: String? = null
 )
 
 data class ProductosResponse(

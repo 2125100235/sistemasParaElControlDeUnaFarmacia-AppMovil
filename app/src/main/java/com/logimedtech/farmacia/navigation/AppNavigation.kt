@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -157,7 +158,7 @@ fun AppNavigation() {
                                 adminBackStack.add(AppDestination.AdminReportes)
                             },
                             icon = { Icon(Icons.Default.BarChart, contentDescription = "Reportes") },
-                            label = { Text("Reportes") }
+                            label = { Text("Reportes", fontSize = 9.sp, maxLines = 1, softWrap = false) }
                         )
                         NavigationBarItem(
                             selected = currentDestination == AppDestination.AdminPersonal,
@@ -166,7 +167,7 @@ fun AppNavigation() {
                                 adminBackStack.add(AppDestination.AdminPersonal)
                             },
                             icon = { Icon(Icons.Default.Group, contentDescription = "Personal") },
-                            label = { Text("Personal") }
+                            label = { Text("Personal", fontSize = 9.sp, maxLines = 1, softWrap = false) }
                         )
                         NavigationBarItem(
                             selected = currentDestination == AppDestination.Clientes,
@@ -175,7 +176,7 @@ fun AppNavigation() {
                                 adminBackStack.add(AppDestination.Clientes)
                             },
                             icon = { Icon(Icons.Default.People, contentDescription = "Clientes") },
-                            label = { Text("Clientes") }
+                            label = { Text("Clientes", fontSize = 9.sp, maxLines = 1, softWrap = false) }
                         )
                         NavigationBarItem(
                             selected = currentDestination == AppDestination.InventarioAlmacen,
@@ -184,7 +185,7 @@ fun AppNavigation() {
                                 adminBackStack.add(AppDestination.InventarioAlmacen)
                             },
                             icon = { Icon(Icons.Default.Inventory, contentDescription = "Inventario") },
-                            label = { Text("Inventario") }
+                            label = { Text("Inventario", fontSize = 9.sp, maxLines = 1, softWrap = false) }
                         )
                         NavigationBarItem(
                             selected = currentDestination == AppDestination.Ventas,
@@ -193,7 +194,7 @@ fun AppNavigation() {
                                 adminBackStack.add(AppDestination.Ventas)
                             },
                             icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Ventas") },
-                            label = { Text("Ventas") }
+                            label = { Text("Ventas", fontSize = 9.sp, maxLines = 1, softWrap = false) }
                         )
                         NavigationBarItem(
                             selected = currentDestination == AppDestination.Perfil,
@@ -202,7 +203,7 @@ fun AppNavigation() {
                                 adminBackStack.add(AppDestination.Perfil)
                             },
                             icon = { Icon(Icons.Default.Person, contentDescription = "Perfil") },
-                            label = { Text("Perfil") }
+                            label = { Text("Perfil", fontSize = 9.sp, maxLines = 1, softWrap = false) }
                         )
                     }
                 }
@@ -217,7 +218,7 @@ fun AppNavigation() {
                                 almacenBackStack.add(AppDestination.InventarioAlmacen)
                             },
                             icon = { Icon(Icons.Default.Inventory, contentDescription = "Inventario") },
-                            label = { Text("Inventario") }
+                            label = { Text("Inventario", fontSize = 10.sp, maxLines = 1, softWrap = false) }
                         )
                         NavigationBarItem(
                             selected = currentDestination == AppDestination.Perfil,
@@ -226,7 +227,7 @@ fun AppNavigation() {
                                 almacenBackStack.add(AppDestination.Perfil)
                             },
                             icon = { Icon(Icons.Default.Person, contentDescription = "Perfil") },
-                            label = { Text("Perfil") }
+                            label = { Text("Perfil", fontSize = 10.sp, maxLines = 1, softWrap = false) }
                         )
                     }
                 }
@@ -241,7 +242,16 @@ fun AppNavigation() {
                                 cajeroBackStack.add(AppDestination.Ventas)
                             },
                             icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Ventas") },
-                            label = { Text("Ventas") }
+                            label = { Text("Ventas", fontSize = 9.sp, maxLines = 1, softWrap = false) }
+                        )
+                        NavigationBarItem(
+                            selected = currentDestination == AppDestination.AdminReportes,
+                            onClick = {
+                                cajeroBackStack.clear()
+                                cajeroBackStack.add(AppDestination.AdminReportes)
+                            },
+                            icon = { Icon(Icons.Default.BarChart, contentDescription = "Reportes") },
+                            label = { Text("Reportes", fontSize = 9.sp, maxLines = 1, softWrap = false) }
                         )
                         NavigationBarItem(
                             selected = currentDestination == AppDestination.Clientes,
@@ -250,7 +260,7 @@ fun AppNavigation() {
                                 cajeroBackStack.add(AppDestination.Clientes)
                             },
                             icon = { Icon(Icons.Default.People, contentDescription = "Clientes") },
-                            label = { Text("Clientes") }
+                            label = { Text("Clientes", fontSize = 9.sp, maxLines = 1, softWrap = false) }
                         )
                         NavigationBarItem(
                             selected = currentDestination == AppDestination.InventarioAlmacen,
@@ -259,7 +269,7 @@ fun AppNavigation() {
                                 cajeroBackStack.add(AppDestination.InventarioAlmacen)
                             },
                             icon = { Icon(Icons.Default.Inventory, contentDescription = "Inventario") },
-                            label = { Text("Inventario") }
+                            label = { Text("Inventario", fontSize = 9.sp, maxLines = 1, softWrap = false) }
                         )
                         NavigationBarItem(
                             selected = currentDestination == AppDestination.Perfil,
@@ -268,7 +278,7 @@ fun AppNavigation() {
                                 cajeroBackStack.add(AppDestination.Perfil)
                             },
                             icon = { Icon(Icons.Default.Person, contentDescription = "Perfil") },
-                            label = { Text("Perfil") }
+                            label = { Text("Perfil", fontSize = 9.sp, maxLines = 1, softWrap = false) }
                         )
                     }
                 }

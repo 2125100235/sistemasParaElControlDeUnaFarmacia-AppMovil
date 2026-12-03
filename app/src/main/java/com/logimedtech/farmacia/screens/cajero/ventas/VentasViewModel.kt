@@ -94,11 +94,23 @@ class VentasViewModel : ViewModel() {
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true, error = null) }
             try {
+                val empleadoActual = com.logimedtech.farmacia.model.UserSession.currentUser.value
+                val idEmpleado = empleadoActual?.id_empleado ?: 1
+
+                val detallesList = state.carrito.map {
+                    mapOf(
+                        "codigo" to it.producto.codigo,
+                        "cantidad" to it.cantidad,
+                        "precio_venta" to it.producto.precioVenta
+                    )
+                }
+                val detallesJson = com.google.gson.Gson().toJson(detallesList)
+
                 val resp = RetrofitClient.api.registrarVenta(
                     codigoCliente = state.clienteSeleccionado.codigo,
-                    subtotal = state.subtotalGeneral,
-                    iva = state.ivaGeneral,
-                    total = state.totalGeneral
+                    idEmpleado = idEmpleado,
+                    total = state.totalGeneral,
+                    detalles = detallesJson
                 )
                 if (resp.exito) {
                     _uiState.update { it.copy(carrito = emptyList(), clienteSeleccionado = null, cargando = false, mensajeExito = "¡Venta realizada con éxito!") }

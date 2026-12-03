@@ -73,7 +73,8 @@ class InventarioViewModel : ViewModel() {
         lote: String,
         caducidad: String,
         existencia: Int,
-        precio: Double
+        precio: Double,
+        fotoBase64: String? = null
     ) {
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true) }
@@ -87,7 +88,8 @@ class InventarioViewModel : ViewModel() {
                         lote = lote,
                         fechaCaducidad = caducidad,
                         existencia = existencia,
-                        precioVenta = precio
+                        precioVenta = precio,
+                        fotoBase64 = fotoBase64
                     )
                 } else {
                     RetrofitClient.api.actualizarProducto(
@@ -98,7 +100,8 @@ class InventarioViewModel : ViewModel() {
                         lote = lote,
                         fechaCaducidad = caducidad,
                         existencia = existencia,
-                        precioVenta = precio
+                        precioVenta = precio,
+                        fotoBase64 = fotoBase64
                     )
                 }
 

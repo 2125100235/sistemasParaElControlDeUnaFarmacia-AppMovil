@@ -3,6 +3,7 @@ package com.logimedtech.farmacia.screens.clientes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -12,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -78,7 +80,7 @@ fun ClientesScreen(
                 }
             } else if (uiState.error != null) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(text = uiState.error, color = FarmaciaTheme.colorScheme.error)
+                    Text(text = uiState.error, color = FarmaciaTheme.colorScheme.primary)
                 }
             } else if (uiState.listaClientes.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -92,7 +94,7 @@ fun ClientesScreen(
                     items(uiState.listaClientes, key = { it.codigo }) { cliente ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = FarmaciaTheme.colorScheme.surfaceVariant)
+                            colors = CardDefaults.cardColors(containerColor = FarmaciaTheme.colorScheme.primaryContainer)
                         ) {
                             Row(
                                 modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -107,7 +109,7 @@ fun ClientesScreen(
                                     Icon(Icons.Default.Edit, contentDescription = "Editar")
                                 }
                                 IconButton(onClick = { onEliminarClick(cliente) }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = FarmaciaTheme.colorScheme.error)
+                                    Icon(Icons.Default.Delete, contentDescription = "Eliminar", tint = FarmaciaTheme.colorScheme.primary)
                                 }
                             }
                         }
@@ -131,7 +133,7 @@ fun ClientesScreen(
             title = { Text("Eliminar Cliente") },
             text = { Text("¿Deseas eliminar a '${uiState.clienteAEliminar.nombre}'?") },
             confirmButton = {
-                TextButton(onClick = onConfirmarEliminar) { Text("Eliminar", color = FarmaciaTheme.colorScheme.error) }
+                TextButton(onClick = onConfirmarEliminar) { Text("Eliminar", color = FarmaciaTheme.colorScheme.primary) }
             },
             dismissButton = {
                 TextButton(onClick = onCancelarEliminar) { Text("Cancelar") }
@@ -150,20 +152,47 @@ fun FormularioClienteDialog(
     var telefono by remember { mutableStateOf(cliente?.telefono ?: "") }
     var rfc by remember { mutableStateOf(cliente?.rfc ?: "") }
     var direccion by remember { mutableStateOf(cliente?.direccion ?: "") }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (cliente == null) "Nuevo Cliente" else "Editar Cliente") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = nombre, onValueChange = { nombre = it }, label = { Text("Nombre") })
-                OutlinedTextField(value = telefono, onValueChange = { telefono = it }, label = { Text("Teléfono") })
-                OutlinedTextField(value = rfc, onValueChange = { rfc = it }, label = { Text("RFC") })
-                OutlinedTextField(value = direccion, onValueChange = { direccion = it }, label = { Text("Dirección") })
+                OutlinedTextField(value = nombre, onValueChange = { nombre = it }, label = { Text("Nombre *") }, singleLine = true)
+                OutlinedTextField(
+                    value = telefono,
+                    onValueChange = { if (it.length <= 10 && it.all { c -> c.isDigit() }) telefono = it },
+                    label = { Text("Teléfono (máx 10 dígitos) *") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                )
+                OutlinedTextField(
+                    value = rfc,
+                    onValueChange = { if (it.length <= 13) rfc = it.uppercase() },
+                    label = { Text("RFC (12-13 caracteres) *") },
+                    singleLine = true
+                )
+                OutlinedTextField(value = direccion, onValueChange = { direccion = it }, label = { Text("Dirección *") }, singleLine = true)
+
+                if (errorMessage != null) {
+                    Text(text = errorMessage!!, color = FarmaciaTheme.colorScheme.primary, style = FarmaciaTheme.typography.bodySmall)
+                }
             }
         },
         confirmButton = {
-            Button(onClick = { onGuardar(nombre, telefono, rfc, direccion) }) {
+            Button(onClick = {
+                if (nombre.isBlank() || telefono.isBlank() || rfc.isBlank() || direccion.isBlank()) {
+                    errorMessage = "Por favor completa todos los campos obligatorios (*)."
+                } else if (telefono.length > 10 || !telefono.all { it.isDigit() }) {
+                    errorMessage = "El teléfono no debe ser mayor a 10 dígitos numéricos."
+                } else if (rfc.length !in 12..13) {
+                    errorMessage = "El RFC debe tener entre 12 y 13 caracteres."
+                } else {
+                    errorMessage = null
+                    onGuardar(nombre, telefono, rfc, direccion)
+                }
+            }) {
                 Text("Guardar")
             }
         },

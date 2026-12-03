@@ -13,7 +13,8 @@ data class ProductoDto(
     @SerializedName("existencia") val existencia: Int = 0,
     @SerializedName("precio_venta") val precioVenta: Double = 0.0,
     @SerializedName("id_proveedor") val idProveedor: Int? = null,
-    @SerializedName("imagen") val imagen: String = "placeholderFotoUsuario.png"
+    @SerializedName("imagen") val imagen: String = "placeholderFotoUsuario.png",
+    @SerializedName("foto") val foto: String? = null
 ) {
-    fun toDomain(): Producto = Producto(codigo, nombre, tipoMedicamento, laboratorio, lote, fechaCaducidad, existencia, precioVenta, idProveedor, imagen)
+    fun toDomain(): Producto = Producto(codigo, nombre, tipoMedicamento, laboratorio, lote, fechaCaducidad, existencia, precioVenta, idProveedor, imagen, foto)
 }

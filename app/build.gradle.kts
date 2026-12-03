@@ -63,6 +63,9 @@ dependencies {
 
     // Interceptor de red para ver que sucede en tiempo real
     implementation("com.squareup.okhttp3:logging-interceptor:4.11.0")
+    
+    // Coil para carga de imágenes
+    implementation("io.coil-kt:coil-compose:2.7.0")
 
     // Room persistence library
     implementation(libs.androidx.room.runtime)

@@ -88,8 +88,17 @@ class ReportesViewModel : ViewModel() {
                 if (response.exito) {
                     _uiState.update { it.copy(montoFiltrado = response.total) }
                 }
+
+                if (state.filtroSeleccionado == FiltroTiempo.DIA && state.fechaInput.isNotBlank()) {
+                    val respVentas = RetrofitClient.api.obtenerVentasPorDia(state.fechaInput)
+                    if (respVentas.exito) {
+                        _uiState.update { it.copy(listaVentasDia = respVentas.datos) }
+                    }
+                } else {
+                    _uiState.update { it.copy(listaVentasDia = emptyList()) }
+                }
             } catch (e: Exception) {
-                // Silencioso o manejo de error si falla la consulta específica
+                // Ignore
             }
         }
     }

@@ -38,7 +38,8 @@ interface ApiService {
         @Field("fecha_caducidad") fechaCaducidad: String,
         @Field("existencia") existencia: Int,
         @Field("precio_venta") precioVenta: Double,
-        @Field("id_proveedor") idProveedor: Int? = null
+        @Field("id_proveedor") idProveedor: Int? = null,
+        @Field("foto") fotoBase64: String? = null
     ): OperacionResponse
     @FormUrlEncoded
     @POST("obtener_productos.php?accion=actualizar")
@@ -51,7 +52,8 @@ interface ApiService {
         @Field("fecha_caducidad") fechaCaducidad: String,
         @Field("existencia") existencia: Int,
         @Field("precio_venta") precioVenta: Double,
-        @Field("id_proveedor") idProveedor: Int? = null
+        @Field("id_proveedor") idProveedor: Int? = null,
+        @Field("foto") fotoBase64: String? = null
     ): OperacionResponse
     @FormUrlEncoded
     @POST("obtener_productos.php?accion=eliminar")
@@ -80,7 +82,8 @@ interface ApiService {
         @Field("clave") clave: String,
         @Field("correo") correo: String,
         @Field("telefono") telefono: String,
-        @Field("rol") rol: String
+        @Field("rol") rol: String,
+        @Field("foto") fotoBase64: String? = null
     ): OperacionResponse
 
     @FormUrlEncoded
@@ -93,7 +96,8 @@ interface ApiService {
         @Field("clave") clave: String?, // Opcional, por si no cambia la contraseña
         @Field("correo") correo: String,
         @Field("telefono") telefono: String,
-        @Field("rol") rol: String
+        @Field("rol") rol: String,
+        @Field("foto") fotoBase64: String? = null
     ): OperacionResponse
 
     @FormUrlEncoded
@@ -112,6 +116,11 @@ interface ApiService {
         @Query("mes") mes: Int? = null,
         @Query("anio") anio: Int? = null
     ): com.logimedtech.farmacia.model.ReporteFechaResponse
+
+    @GET("obtener_ventas_dia.php")
+    suspend fun obtenerVentasPorDia(
+        @Query("fecha") fecha: String
+    ): com.logimedtech.farmacia.model.VentasDiaResponse
 
     // --- CLIENTES (CRUD usando clientes.php) ---
     @GET("clientes.php")
@@ -149,8 +158,8 @@ interface ApiService {
     @POST("registrar_venta.php")
     suspend fun registrarVenta(
         @Field("codigo_cliente") codigoCliente: Int,
-        @Field("subtotal") subtotal: Double,
-        @Field("iva") iva: Double,
-        @Field("total") total: Double
+        @Field("id_empleado") idEmpleado: Int,
+        @Field("total") total: Double,
+        @Field("detalles") detalles: String
     ): OperacionResponse
 }

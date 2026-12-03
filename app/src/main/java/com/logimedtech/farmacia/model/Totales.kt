@@ -10,3 +10,18 @@ data class ReporteFechaResponse(
     val exito: Boolean = false,
     val total: Float = 0f
 )
+
+data class VentaTicketItem(
+    val nota: Int,
+    val nombre_producto: String,
+    val piezas_vendidas: Int,
+    val empleado: String,
+    val cliente: String,
+    val total_item: Double
+)
+
+data class VentasDiaResponse(
+    val exito: Boolean = false,
+    val mensaje: String = "",
+    val datos: List<VentaTicketItem> = emptyList()
+)

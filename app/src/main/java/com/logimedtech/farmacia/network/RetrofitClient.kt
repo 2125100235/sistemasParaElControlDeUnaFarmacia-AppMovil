@@ -1,13 +1,12 @@
 package com.logimedtech.farmacia.network
 
-import android.R.attr.level
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
-    private const val BASE_URL = "http://10.46.3.97/conexionAppMovil/"
+    private const val BASE_URL = ApiConstants.BASE_URL
 
     private val client = OkHttpClient.Builder()
         .addInterceptor(HttpLoggingInterceptor().apply {

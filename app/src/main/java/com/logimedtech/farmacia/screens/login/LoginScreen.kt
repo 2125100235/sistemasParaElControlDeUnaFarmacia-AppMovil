@@ -95,7 +95,7 @@ fun LoginScreen(
         if(uiState.error != null){
             Text(
                 text = uiState.error,
-                color = FarmaciaTheme.colorScheme.error,
+                color = FarmaciaTheme.colorScheme.primary,
                 style = FarmaciaTheme.typography.bodyMedium
             )
             Spacer(modifier = Modifier.height(12.dp))

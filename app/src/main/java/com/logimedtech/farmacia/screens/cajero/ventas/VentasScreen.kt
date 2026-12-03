@@ -3,17 +3,22 @@ package com.logimedtech.farmacia.screens.cajero.ventas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.logimedtech.farmacia.model.Cliente
 import com.logimedtech.farmacia.model.Producto
+import com.logimedtech.farmacia.network.ApiConstants
 import com.logimedtech.farmacia.ui.theme.FarmaciaTheme
 
 @Composable
@@ -49,7 +54,8 @@ fun VentasScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // Selector de Cliente
             Box(modifier = Modifier.fillMaxWidth()) {
@@ -57,7 +63,11 @@ fun VentasScreen(
                     onClick = { clienteDropdownExpanded = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(text = uiState.clienteSeleccionado?.let { "Cliente: ${it.nombre} (${it.rfc})" } ?: "Seleccionar Cliente (Obligatorio)")
+                    Text(
+                        text = uiState.clienteSeleccionado?.let { "Cliente: ${it.nombre} (${it.rfc})" } ?: "Seleccionar Cliente (Obligatorio)",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 DropdownMenu(
                     expanded = clienteDropdownExpanded,
@@ -82,8 +92,6 @@ fun VentasScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
             OutlinedTextField(
                 value = uiState.textoBusqueda,
                 onValueChange = onBusquedaChange,
@@ -92,10 +100,7 @@ fun VentasScreen(
                 singleLine = true
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
-
             Text(text = "Productos Disponibles", style = FarmaciaTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.height(8.dp))
 
             if (uiState.cargando) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -109,22 +114,45 @@ fun VentasScreen(
                     items(uiState.listaProductos) { producto ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = FarmaciaTheme.colorScheme.surfaceVariant)
+                            colors = CardDefaults.cardColors(containerColor = FarmaciaTheme.colorScheme.primaryContainer)
                         ) {
                             Row(
                                 modifier = Modifier.padding(12.dp).fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                val imageUrl = "${ApiConstants.ASSETS_URL}${producto.imagen}"
+                                AsyncImage(
+                                    model = imageUrl,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .size(60.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(text = producto.nombre, style = FarmaciaTheme.typography.bodyLarge)
-                                    Text(text = "Precio: $${producto.precioVenta} | Stock: ${producto.existencia}", style = FarmaciaTheme.typography.bodySmall)
+                                    Text(
+                                        text = producto.nombre,
+                                        style = FarmaciaTheme.typography.bodyLarge,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = "Precio: $${producto.precioVenta} | Stock: ${producto.existencia}",
+                                        style = FarmaciaTheme.typography.bodySmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                 }
-                                Button(onClick = {
-                                    productoSeleccionado = producto
-                                    cantidadTexto = "1"
-                                    mostrarDialogoCantidad = true
-                                }) {
-                                    Icon(Icons.Default.AddShoppingCart, contentDescription = null)
+                                Button(
+                                    onClick = {
+                                        productoSeleccionado = producto
+                                        cantidadTexto = "1"
+                                        mostrarDialogoCantidad = true
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                                ) {
+                                    Icon(Icons.Default.AddShoppingCart, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text("Añadir")
                                 }
@@ -134,31 +162,44 @@ fun VentasScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
             if (uiState.error != null) {
-                Text(text = uiState.error, color = FarmaciaTheme.colorScheme.error)
-                Spacer(modifier = Modifier.height(4.dp))
+                Text(text = uiState.error, color = FarmaciaTheme.colorScheme.primary)
             }
 
             if (uiState.mensajeExito != null) {
                 Text(text = uiState.mensajeExito, color = FarmaciaTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.height(4.dp))
             }
 
+            // Resumen de Venta Card compacto
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = FarmaciaTheme.colorScheme.primaryContainer)
+                colors = CardDefaults.cardColors(containerColor = FarmaciaTheme.colorScheme.tertiaryContainer)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     Text(text = "Resumen de Venta", style = FarmaciaTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(text = "Artículos en carrito: ${uiState.carrito.sumOf { it.cantidad }}")
-                    Text(text = "Subtotal: $${String.format("%.2f", uiState.subtotalGeneral)}")
-                    Text(text = "IVA (16%): $${String.format("%.2f", uiState.ivaGeneral)}")
-                    Text(text = "Total: $${String.format("%.2f", uiState.totalGeneral)}", style = FarmaciaTheme.typography.titleLarge, color = FarmaciaTheme.colorScheme.primary)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(text = "Artículos: ${uiState.carrito.sumOf { it.cantidad }}")
+                        Text(text = "Subtotal: $${String.format("%.2f", uiState.subtotalGeneral)}")
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(text = "IVA (16%): $${String.format("%.2f", uiState.ivaGeneral)}")
+                        Text(
+                            text = "Total: $${String.format("%.2f", uiState.totalGeneral)}",
+                            style = FarmaciaTheme.typography.titleMedium,
+                            color = FarmaciaTheme.colorScheme.primary
+                        )
+                    }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     Button(
                         onClick = onRealizarVenta,

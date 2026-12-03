@@ -62,7 +62,8 @@ class PersonalViewModel : ViewModel() {
 
     fun guardarEmpleado(
         nombre: String, apePaterno: String, apeMaterno: String,
-        correo: String, telefono: String, rol: String, clave: String
+        correo: String, telefono: String, rol: String, clave: String,
+        fotoBase64: String? = null
     ) {
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true) }
@@ -70,12 +71,12 @@ class PersonalViewModel : ViewModel() {
                 val actual = _uiState.value.empleadoAEditar
                 val respuesta = if (actual == null) {
                     RetrofitClient.api.crearEmpleado(
-                        nombre, apePaterno, apeMaterno, clave, correo, telefono, rol
+                        nombre, apePaterno, apeMaterno, clave, correo, telefono, rol, fotoBase64
                     )
                 } else {
                     RetrofitClient.api.actualizarEmpleado(
                         actual.id_empleado, nombre, apePaterno, apeMaterno,
-                        clave.ifBlank { null }, correo, telefono, rol
+                        clave.ifBlank { null }, correo, telefono, rol, fotoBase64
                     )
                 }
 

@@ -11,7 +11,8 @@ data class Empleado(
     val correo: String = "",
     val telefono: String = "",
     val rol: String = "Empleado",
-    val estado: Int = 1
+    val estado: Int = 1,
+    val foto: String? = "fotoDefectoEmpleado.png"
 )
 
 data class EmpleadosResponse(

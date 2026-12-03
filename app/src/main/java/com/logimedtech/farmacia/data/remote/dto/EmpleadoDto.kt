@@ -12,7 +12,8 @@ data class EmpleadoDto(
     @SerializedName("correo") val correo: String = "",
     @SerializedName("telefono") val telefono: String = "",
     @SerializedName("rol") val rol: String = "Empleado",
-    @SerializedName("estado") val estado: Int = 1
+    @SerializedName("estado") val estado: Int = 1,
+    @SerializedName("foto") val foto: String? = "fotoDefectoEmpleado.png"
 ) {
-    fun toDomain(): Empleado = Empleado(idEmpleado, nombre, apellidoPaterno, apellidoMaterno, clave, correo, telefono, rol, estado)
+    fun toDomain(): Empleado = Empleado(idEmpleado, nombre, apellidoPaterno, apellidoMaterno, clave, correo, telefono, rol, estado, foto)
 }
